@@ -1,7 +1,7 @@
 // ============================================================================
 // S.N.A.X. ARCADE: SAUCE RUSH (EL RETO DE LAS SALSAS)
 // Motor de 4 Carriles de Ritmo y Reflejos, Dificultad Progresiva por Puntos
-// y Sincronización con Google Sheets
+// y Sincronización con Google Sheets (1 fila por jugador)
 // ============================================================================
 
 const DEFAULT_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwtUV4ZDm617CRn8hqZl3O5FdnscT18QPWp0XvnJTgywMiYu2d8-21H4Xmw1CHUwzg/exec";
@@ -16,7 +16,7 @@ let audioCtx = null;
 let bgmInterval = null;
 let bgmStep = 0;
 
-const LANE_FREQS = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5 (Atomic, Mango, Buffalo, Pimienta)
+const LANE_FREQS = [261.63, 329.63, 392.00, 523.25];
 
 const BGM_BASS = [
     130.81, 0, 130.81, 164.81,
@@ -146,7 +146,7 @@ function playSystemSound(type) {
     }
 }
 
-// --- Matrices Pixel Art 16x16 (Frascos de Salsa, Hielo y Corazones) ---
+// --- Matrices Pixel Art 16x16 ---
 const PALETTE = {
     '.': null,
     'K': '#09090b',
@@ -403,18 +403,17 @@ let streak = 0;
 let maxStreak = 0;
 let notesSpawned = 0;
 let notesHit = 0;
+let iceSpawned = 0;
 let iceDodged = 0;
 
 let currentPlayerName = (localStorage.getItem('snax_player_name') || '').trim();
 let highscore = parseInt(localStorage.getItem('snax_saucerush_highscore') || '0', 10);
 
-// Notas en pantalla y efectos visuales por carril
 let notes = [];
 let particles = [];
 let laneFlashTimers = [0, 0, 0, 0];
 let spawnTimer = 0;
 
-// Curva de dificultad progresiva por puntos de la partida actual
 let difficultyMultiplier = 1.0;
 let currentPaceLabel = 'INICIAL';
 let previousPaceLabel = 'INICIAL';
@@ -718,13 +717,12 @@ function spawnWave() {
         isHazard: isHazard
     });
 
-    if (!isHazard) notesSpawned++;
+    if (isHazard) iceSpawned++;
+    else notesSpawned++;
 
-    // A partir de 900 puntos aparecen notas dobles simultáneas para subir el reto
     const doubleChance = score >= 1800 ? 0.42 : (score >= 900 ? 0.22 : 0);
     if (doubleChance > 0 && Math.random() < doubleChance) {
         let secondLane = (laneIndex + 1 + Math.floor(Math.random() * 3)) % 4;
-        // Evitar dos peligros simultáneos para que siempre sea justo
         const secondIsHazard = !isHazard && Math.random() < 0.30;
 
         notes.push({
@@ -735,7 +733,8 @@ function spawnWave() {
             isHazard: secondIsHazard
         });
 
-        if (!secondIsHazard) notesSpawned++;
+        if (secondIsHazard) iceSpawned++;
+        else notesSpawned++;
     }
 }
 
@@ -754,7 +753,6 @@ function triggerLane(laneIndex) {
     const targetY = getTargetLineY();
     const laneCenterX = (laneIndex + 0.5) * getLaneWidth();
 
-    // Buscar la nota más cercana a la línea de cocción dentro de este carril
     let candidateIdx = -1;
     let minDistance = Infinity;
 
@@ -775,7 +773,6 @@ function triggerLane(laneIndex) {
         notes.splice(candidateIdx, 1);
 
         if (hitNote.isHazard) {
-            // Tocó un cubo de hielo por error
             lives--;
             streak = 0;
             comboBadgeEl.classList.add('hidden');
@@ -790,7 +787,6 @@ function triggerLane(laneIndex) {
             return;
         }
 
-        // Acierto de salsa
         notesHit++;
         streak++;
         if (streak > maxStreak) maxStreak = streak;
@@ -818,7 +814,6 @@ function triggerLane(laneIndex) {
         checkMilestoneRewards();
         updateHUD();
     } else {
-        // Pulsó el carril vacío fuera de tiempo
         playSystemSound('empty_tap');
         if (streak > 0) {
             streak = 0;
@@ -828,7 +823,7 @@ function triggerLane(laneIndex) {
     }
 }
 
-// --- Controles de Teclado, Botones Táctiles y Toque Directo en Canvas ---
+// --- Controles ---
 const KEY_TO_LANE = {
     KeyA: 0, ArrowLeft: 0,
     KeyS: 1, ArrowDown: 1,
@@ -868,7 +863,7 @@ canvas.addEventListener('pointerdown', (e) => {
     triggerLane(laneIndex);
 });
 
-// --- Bucle Principal de Actualización y Renderizado ---
+// --- Bucle Principal ---
 function updateGame(dt = 1) {
     if (gameState !== 'PLAYING') return;
 
@@ -889,12 +884,10 @@ function updateGame(dt = 1) {
         const n = notes[i];
         n.y += n.speed * dt;
 
-        // Si cruzó toda la pantalla sin ser tocada
         if (n.y > canvas.height + 10) {
             if (n.isHazard) {
                 iceDodged++;
             } else {
-                // Se dejó pasar una salsa sin atrapar
                 lives--;
                 streak = 0;
                 comboBadgeEl.classList.add('hidden');
@@ -929,7 +922,6 @@ function renderGame() {
     const laneW = getLaneWidth();
     const targetY = getTargetLineY();
 
-    // 1. Dibujar los 4 carriles verticales con sus colores y destellos al pulsar
     for (let i = 0; i < 4; i++) {
         const x = i * laneW;
         const laneInfo = LANES[i];
@@ -939,7 +931,6 @@ function renderGame() {
             ctx.fillRect(x, 0, laneW, canvas.height);
         }
 
-        // Divisor de carril
         if (i > 0) {
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
             ctx.lineWidth = 2;
@@ -949,14 +940,12 @@ function renderGame() {
             ctx.stroke();
         }
 
-        // Etiqueta superior tenue de la salsa
         ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.font = `bold ${Math.max(7, Math.round(laneW * 0.09))}px "Press Start 2P"`;
         ctx.textAlign = 'center';
         ctx.fillText(laneInfo.name, x + laneW / 2, 22);
     }
 
-    // 2. Línea de Cocción (Zona objetivo)
     const zoneH = Math.round(getNoteSize() * 1.15);
     ctx.fillStyle = 'rgba(250, 204, 21, 0.10)';
     ctx.fillRect(0, targetY - zoneH / 2, canvas.width, zoneH);
@@ -968,7 +957,6 @@ function renderGame() {
     ctx.lineTo(canvas.width, targetY);
     ctx.stroke();
 
-    // 3. Dianas de cada carril sobre la línea de cocción
     const receptorRadius = Math.round(getNoteSize() * 0.48);
     for (let i = 0; i < 4; i++) {
         const cx = (i + 0.5) * laneW;
@@ -982,7 +970,6 @@ function renderGame() {
         );
     }
 
-    // 4. Dibujar las botellas de salsa y cubos de hielo que caen
     for (const n of notes) {
         const cx = (n.lane + 0.5) * laneW - n.size / 2;
         const spriteKey = n.isHazard ? 'ice_hazard' : LANES[n.lane].sprite;
@@ -990,7 +977,6 @@ function renderGame() {
         drawPixelMatrix(ctx, SPRITES[spriteKey], cx, n.y, pixelScale);
     }
 
-    // 5. Partículas pixel art
     for (const p of particles) {
         ctx.fillStyle = p.color;
         ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
@@ -1048,6 +1034,7 @@ function startGame() {
     maxStreak = 0;
     notesSpawned = 0;
     notesHit = 0;
+    iceSpawned = 0;
     iceDodged = 0;
     notes = [];
     particles = [];
@@ -1138,6 +1125,8 @@ function triggerGameOver() {
     }
 
     const accuracyPct = notesSpawned > 0 ? Math.round((notesHit / notesSpawned) * 100) : 0;
+    const reachedLevel = Math.floor(score / 200) + 1;
+
     let rankLabel = 'APRENDIZ';
     if (score >= 2200) rankLabel = 'LEYENDA ATOMIC';
     else if (score >= 1500) rankLabel = 'CHEF MAESTRO';
@@ -1149,12 +1138,10 @@ function triggerGameOver() {
     finalRankProfileEl.textContent = `${rankLabel} (${accuracyPct}%)`;
 
     let topCouponCode = 'NINGUNO';
-    let allUnlockedCodes = 'NINGUNO';
 
     if (unlockedRewardsThisRun.length > 0) {
         const topReward = unlockedRewardsThisRun[unlockedRewardsThisRun.length - 1];
         topCouponCode = topReward.code;
-        allUnlockedCodes = unlockedRewardsThisRun.map(r => r.code).join(', ');
 
         couponTitleEl.textContent = topReward.title;
         couponDescEl.textContent = topReward.desc;
@@ -1185,16 +1172,14 @@ function triggerGameOver() {
     }
 
     sendToGoogleSheets({
-        juego: 'SAUCE RUSH',
-        evento: 'FIN_PARTIDA',
         jugador: currentPlayerName,
         puntuacion: score,
-        recordLocal: highscore,
+        nivel: reachedLevel,
         precision: `${accuracyPct}%`,
+        detalle: `Salsas: ${notesHit}/${notesSpawned} | Hielos: ${iceDodged}/${iceSpawned}`,
         comboMax: maxStreak,
-        rango: `${rankLabel} (${currentPaceLabel})`,
-        cupon: topCouponCode,
-        cuponesPartida: allUnlockedCodes
+        rango: `${rankLabel} (${score} PTS)`,
+        cupon: topCouponCode
     });
 
     gameOverScreen.classList.remove('hidden');
