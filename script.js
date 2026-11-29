@@ -1,7 +1,7 @@
 // ============================================================================
-// S.N.A.X. ARCADE: SAUCE RUSH (EL RETO DE LAS SALSAS)
-// Motor de 4 Carriles de Ritmo y Reflejos, Dificultad Progresiva por Puntos
-// y Sincronización con Google Sheets (1 fila por jugador)
+// S.N.A.X. ARCADE: SAUCE RUSH (EL RETO DE LAS SALSAS - MODO INTENSO)
+// Motor de 4 Carriles de Ritmo y Reflejos, Dificultad Alta y Escala Oficial
+// de Premios S.N.A.X. (3,000 / 6,000 / 9,500 / 22,000 PTS)
 // ============================================================================
 
 const DEFAULT_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwtUV4ZDm617CRn8hqZl3O5FdnscT18QPWp0XvnJTgywMiYu2d8-21H4Xmw1CHUwzg/exec";
@@ -10,7 +10,7 @@ function getSheetsWebAppUrl() {
     return localStorage.getItem('snax_sheets_url') || DEFAULT_SHEETS_WEBAPP_URL;
 }
 
-// --- Web Audio API Synthesizer (Chiptune + Notas distintas por cada salsa) ---
+// --- Web Audio API Synthesizer ---
 let soundEnabled = true;
 let audioCtx = null;
 let bgmInterval = null;
@@ -56,7 +56,7 @@ function startBGM() {
             osc.stop(now + 0.14);
         }
         bgmStep++;
-    }, 165);
+    }, 150);
 }
 
 function stopBGM() {
@@ -297,7 +297,7 @@ const LANES = [
         color: '#ef4444',
         glow: 'rgba(239, 68, 68, 0.35)',
         sprite: 'bottle_atomic',
-        desc: 'Extra picante • +10 / +20 pts'
+        desc: 'Extra picante • +15 / +30 pts'
     },
     {
         index: 1,
@@ -306,7 +306,7 @@ const LANES = [
         color: '#f97316',
         glow: 'rgba(249, 115, 22, 0.35)',
         sprite: 'bottle_mango',
-        desc: 'Dulce y brava • +10 / +20 pts'
+        desc: 'Dulce y brava • +15 / +30 pts'
     },
     {
         index: 2,
@@ -315,7 +315,7 @@ const LANES = [
         color: '#facc15',
         glow: 'rgba(250, 204, 21, 0.35)',
         sprite: 'bottle_buffalo',
-        desc: 'Clásica S.N.A.X. • +10 / +20 pts'
+        desc: 'Clásica S.N.A.X. • +15 / +30 pts'
     },
     {
         index: 3,
@@ -324,7 +324,7 @@ const LANES = [
         color: '#4ade80',
         glow: 'rgba(74, 222, 128, 0.35)',
         sprite: 'bottle_pimienta',
-        desc: 'Cítrica crujiente • +10 / +20 pts'
+        desc: 'Cítrica crujiente • +15 / +30 pts'
     }
 ];
 
@@ -414,43 +414,44 @@ let particles = [];
 let laneFlashTimers = [0, 0, 0, 0];
 let spawnTimer = 0;
 
-let difficultyMultiplier = 1.0;
-let currentPaceLabel = 'INICIAL';
-let previousPaceLabel = 'INICIAL';
+let difficultyMultiplier = 1.15;
+let currentPaceLabel = 'CALIENTE';
+let previousPaceLabel = 'CALIENTE';
 
+// --- Escalado de Dificultad Alta ---
 function updateDifficultyByScore() {
-    if (score >= 2200) {
-        difficultyMultiplier = 1.85 + Math.min(0.25, (score - 2200) / 4000);
-        currentPaceLabel = 'INFIERNO ATOMIC';
-    } else if (score >= 1500) {
-        difficultyMultiplier = 1.60 + ((score - 1500) / 700) * 0.25;
+    if (score >= 15000) {
+        difficultyMultiplier = 2.40 + Math.min(0.35, (score - 15000) / 20000);
+        currentPaceLabel = 'APOCALIPSIS ATOMIC';
+    } else if (score >= 9500) {
+        difficultyMultiplier = 2.08 + ((score - 9500) / 5500) * 0.32;
+        currentPaceLabel = 'INFIERNO PICANTE';
+    } else if (score >= 5500) {
+        difficultyMultiplier = 1.76 + ((score - 5500) / 4000) * 0.32;
         currentPaceLabel = 'MODO CHEF PRO';
-    } else if (score >= 900) {
-        difficultyMultiplier = 1.36 + ((score - 900) / 600) * 0.24;
-        currentPaceLabel = 'COCINA LLENA';
-    } else if (score >= 400) {
-        difficultyMultiplier = 1.15 + ((score - 400) / 500) * 0.21;
-        currentPaceLabel = 'CALENTANDO';
+    } else if (score >= 2200) {
+        difficultyMultiplier = 1.44 + ((score - 2200) / 3300) * 0.32;
+        currentPaceLabel = 'COCINA EN LLAMAS';
     } else {
-        difficultyMultiplier = 1.0 + (score / 400) * 0.15;
-        currentPaceLabel = 'INICIAL';
+        difficultyMultiplier = 1.15 + (score / 2200) * 0.29;
+        currentPaceLabel = 'CALIENTE';
     }
 
     paceBadgeEl.textContent = `RITMO: ${currentPaceLabel}`;
-    if (score >= 2200) {
+    if (score >= 15000) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-purple-700 text-yellow-300 px-1.5 py-0.5 rounded border border-yellow-300 animate-pulse shrink-0';
-    } else if (score >= 1500) {
+    } else if (score >= 9500) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-red-600 text-white px-1.5 py-0.5 rounded border border-yellow-300 shrink-0';
-    } else if (score >= 900) {
+    } else if (score >= 5500) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-amber-500 text-black px-1.5 py-0.5 rounded border border-white shrink-0';
-    } else if (score >= 400) {
-        paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-sky-800 text-sky-200 px-1.5 py-0.5 rounded border border-sky-400 shrink-0';
+    } else if (score >= 2200) {
+        paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-orange-700 text-amber-200 px-1.5 py-0.5 rounded border border-amber-400 shrink-0';
     } else {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-zinc-800 text-gray-200 px-1.5 py-0.5 rounded border border-zinc-600 shrink-0';
     }
 
     if (currentPaceLabel !== previousPaceLabel && score > 0) {
-        createPopup(`🔥 ${currentPaceLabel}`, canvas.width * 0.25, canvas.height * 0.35, '#facc15');
+        createPopup(`🔥 ${currentPaceLabel}`, canvas.width * 0.22, canvas.height * 0.35, '#facc15');
     }
     previousPaceLabel = currentPaceLabel;
 }
@@ -515,39 +516,40 @@ async function sendToGoogleSheets(payload) {
     }
 }
 
-// --- Catálogo de Premios ---
+// --- Catálogo Oficial de Premios S.N.A.X. (Sincronizado con todos los arcades) ---
 const REWARD_TIERS = [
     {
-        id: 'sauce10',
-        points: 750,
+        id: 'disc10',
+        points: 3000,
         title: '10% DE DESCUENTO',
         shortLabel: '10% OFF',
-        code: 'SAUCE10',
-        desc: 'En tu orden de alitas o boneless hoy en S.N.A.X.'
+        code: 'SNAX10',
+        desc: 'En tu próximo pedido de alitas o boneless'
     },
     {
-        id: 'saucefries',
-        points: 1500,
-        title: 'PAPAS FRANCESAS GRATIS',
+        id: 'freefries',
+        points: 6000,
+        title: 'PAPAS FRANCESAS O GAJO GRATIS',
         shortLabel: 'PAPAS GRATIS',
-        code: 'SAUCEPAPAS',
-        desc: 'Orden de papas gratis al pedir tu combo favorito'
+        code: 'PAPAS8BIT',
+        desc: 'Orden de papas francesas o gajo gratis en tu combo'
     },
     {
-        id: 'sauceranch',
-        points: 2400,
-        title: '+3 PIEZAS EXTRA + RANCH',
+        id: 'extrapcs',
+        points: 9500,
+        title: '+3 PIEZAS EXTRA GRATIS',
         shortLabel: '+3 PIEZAS',
-        code: 'CHEF3EXTRAS',
-        desc: '3 piezas extra gratis con aderezo ranch de la casa'
+        code: '3EXTRAS',
+        desc: '3 alitas o boneless extra gratis en tu orden'
     },
     {
-        id: 'sauceking',
-        points: 3500,
-        title: '20% OFF + PAPAS GRATIS',
-        shortLabel: 'MAESTRO SALSERO',
-        code: 'MAESTRO20',
-        desc: 'Premio máximo para maestros de las 4 salsas S.N.A.X.'
+        id: 'grandwings',
+        points: 22000,
+        title: '🔥 ORDEN DE ALITAS GRANDES GRATIS',
+        shortLabel: 'ALITAS GRANDES',
+        code: 'ALITASGRATIS',
+        desc: 'PREMIO MAYOR • Orden grande de alitas bañadas en tu salsa favorita',
+        isGrandPrize: true
     }
 ];
 
@@ -558,12 +560,14 @@ function buildRewardsCatalog() {
     rewardsCatalogList.innerHTML = '';
     REWARD_TIERS.forEach(tier => {
         const card = document.createElement('div');
-        card.className = 'bg-gray-900 border border-amber-500/50 rounded-lg p-2.5 flex items-center justify-between gap-2';
+        card.className = tier.isGrandPrize
+            ? 'bg-gradient-to-r from-red-950 to-amber-950 border-2 border-yellow-400 rounded-lg p-2.5 flex items-center justify-between gap-2'
+            : 'bg-gray-900 border border-amber-500/50 rounded-lg p-2.5 flex items-center justify-between gap-2';
         card.innerHTML = `
             <div>
-                <div class="pixel-font text-[9px] text-amber-400">${tier.points} PTS</div>
+                <div class="pixel-font text-[9px] text-amber-400">${tier.points.toLocaleString()} PTS</div>
                 <div class="pixel-font text-[10px] sm:text-xs text-white mt-0.5">${tier.title}</div>
-                <div class="text-xs text-gray-400 leading-tight mt-0.5">${tier.desc}</div>
+                <div class="text-xs text-gray-300 leading-tight mt-0.5">${tier.desc}</div>
             </div>
             <span class="pixel-font text-[9px] bg-black border border-yellow-400 text-yellow-400 px-2 py-1 rounded shrink-0">${tier.code}</span>
         `;
@@ -668,7 +672,7 @@ function getNoteSize() {
     return Math.round(Math.min(54, Math.max(36, laneW * 0.56)));
 }
 
-// --- Generación de Salsas y Hielos ---
+// --- Generación de Salsas y Hielos (Patrones Intensos) ---
 function spawnParticles(x, y, colors, count = 12) {
     for (let i = 0; i < count; i++) {
         particles.push({
@@ -702,10 +706,10 @@ function createPopup(text, x, y, color = '#facc15') {
 
 function spawnWave() {
     const laneIndex = Math.floor(Math.random() * 4);
-    const hazardChance = score >= 1500 ? 0.24 : (score >= 600 ? 0.17 : 0.11);
+    const hazardChance = score >= 9000 ? 0.34 : (score >= 3500 ? 0.26 : 0.18);
     const isHazard = Math.random() < hazardChance;
 
-    const baseSpeed = 3.7;
+    const baseSpeed = 5.1;
     const speed = baseSpeed * difficultyMultiplier * (canvas.height / 420);
     const size = getNoteSize();
 
@@ -720,14 +724,16 @@ function spawnWave() {
     if (isHazard) iceSpawned++;
     else notesSpawned++;
 
-    const doubleChance = score >= 1800 ? 0.42 : (score >= 900 ? 0.22 : 0);
-    if (doubleChance > 0 && Math.random() < doubleChance) {
-        let secondLane = (laneIndex + 1 + Math.floor(Math.random() * 3)) % 4;
-        const secondIsHazard = !isHazard && Math.random() < 0.30;
+    // Acordes dobles desde el inicio y muy frecuentes al subir puntuación
+    const doubleChance = score >= 6000 ? 0.68 : (score >= 2200 ? 0.48 : 0.25);
+    if (Math.random() < doubleChance) {
+        const secondLane = (laneIndex + 1 + Math.floor(Math.random() * 3)) % 4;
+        const secondIsHazard = !isHazard && Math.random() < 0.38;
+        const staggerY = Math.random() < 0.45 ? 0 : -size * 0.65;
 
         notes.push({
             lane: secondLane,
-            y: -size - 16,
+            y: -size + staggerY,
             size: size,
             speed: speed,
             isHazard: secondIsHazard
@@ -735,6 +741,22 @@ function spawnWave() {
 
         if (secondIsHazard) iceSpawned++;
         else notesSpawned++;
+
+        // Acordes triples en niveles altos (nunca 3 hielos a la vez)
+        if (score >= 6000 && Math.random() < 0.28) {
+            const used = new Set([laneIndex, secondLane]);
+            const remaining = [0, 1, 2, 3].filter(l => !used.has(l));
+            const thirdLane = remaining[Math.floor(Math.random() * remaining.length)];
+
+            notes.push({
+                lane: thirdLane,
+                y: -size,
+                size: size,
+                speed: speed,
+                isHazard: false
+            });
+            notesSpawned++;
+        }
     }
 }
 
@@ -766,7 +788,8 @@ function triggerLane(laneIndex) {
         }
     }
 
-    const hitWindow = Math.max(46, getNoteSize() * 1.15);
+    // Ventana de precisión más estricta
+    const hitWindow = Math.max(40, getNoteSize() * 0.96);
 
     if (candidateIdx !== -1 && minDistance <= hitWindow) {
         const hitNote = notes[candidateIdx];
@@ -791,9 +814,9 @@ function triggerLane(laneIndex) {
         streak++;
         if (streak > maxStreak) maxStreak = streak;
 
-        const isPerfect = minDistance <= hitWindow * 0.45;
+        const isPerfect = minDistance <= hitWindow * 0.40;
         const multiplier = streak >= 10 ? 2 : 1;
-        const basePts = isPerfect ? 20 : 10;
+        const basePts = isPerfect ? 30 : 15;
         const earned = basePts * multiplier;
 
         score += earned;
@@ -872,7 +895,7 @@ function updateGame(dt = 1) {
     }
 
     spawnTimer += dt;
-    const spawnInterval = Math.max(20, 44 / difficultyMultiplier);
+    const spawnInterval = Math.max(11, 31 / difficultyMultiplier);
     if (spawnTimer >= spawnInterval) {
         spawnWave();
         spawnTimer = 0;
@@ -946,7 +969,7 @@ function renderGame() {
         ctx.fillText(laneInfo.name, x + laneW / 2, 22);
     }
 
-    const zoneH = Math.round(getNoteSize() * 1.15);
+    const zoneH = Math.round(getNoteSize() * 0.96);
     ctx.fillStyle = 'rgba(250, 204, 21, 0.10)';
     ctx.fillRect(0, targetY - zoneH / 2, canvas.width, zoneH);
 
@@ -957,7 +980,7 @@ function renderGame() {
     ctx.lineTo(canvas.width, targetY);
     ctx.stroke();
 
-    const receptorRadius = Math.round(getNoteSize() * 0.48);
+    const receptorRadius = Math.round(getNoteSize() * 0.46);
     for (let i = 0; i < 4; i++) {
         const cx = (i + 0.5) * laneW;
         ctx.strokeStyle = LANES[i].color;
@@ -1039,10 +1062,10 @@ function startGame() {
     notes = [];
     particles = [];
     laneFlashTimers = [0, 0, 0, 0];
-    spawnTimer = 24;
+    spawnTimer = 18;
     unlockedRewardsThisRun = [];
     lastFrameTime = 0;
-    previousPaceLabel = 'INICIAL';
+    previousPaceLabel = 'CALIENTE';
 
     if (rewardToastTimeout) clearTimeout(rewardToastTimeout);
     rewardToast.classList.add('hidden');
@@ -1124,13 +1147,13 @@ function triggerGameOver() {
         finalCommentEl.textContent = '¡Se enfriaron las alitas!';
     }
 
-    const accuracyPct = notesSpawned > 0 ? Math.round((notesHit / notesSpawned) * 100) : 0;
-    const reachedLevel = Math.floor(score / 200) + 1;
+    const accuracyPct = notesSpawned > 0 ? Math.min(100, Math.round((notesHit / notesSpawned) * 100)) : 0;
 
     let rankLabel = 'APRENDIZ';
-    if (score >= 2200) rankLabel = 'LEYENDA ATOMIC';
-    else if (score >= 1500) rankLabel = 'CHEF MAESTRO';
-    else if (score >= 750) rankLabel = 'SALSERO PRO';
+    if (score >= 22000) rankLabel = 'LEYENDA SNAX';
+    else if (score >= 9500) rankLabel = 'COMANDANTE PICANTE';
+    else if (score >= 6000) rankLabel = 'MAESTRO SALSERO';
+    else if (score >= 3000) rankLabel = 'SALSERO PRO';
 
     finalPlayerNameEl.textContent = currentPlayerName.toUpperCase();
     finalScoreEl.textContent = score;
@@ -1138,10 +1161,12 @@ function triggerGameOver() {
     finalRankProfileEl.textContent = `${rankLabel} (${accuracyPct}%)`;
 
     let topCouponCode = 'NINGUNO';
+    let allUnlockedCodes = 'NINGUNO';
 
     if (unlockedRewardsThisRun.length > 0) {
         const topReward = unlockedRewardsThisRun[unlockedRewardsThisRun.length - 1];
         topCouponCode = topReward.code;
+        allUnlockedCodes = unlockedRewardsThisRun.map(r => r.code).join(', ');
 
         couponTitleEl.textContent = topReward.title;
         couponDescEl.textContent = topReward.desc;
@@ -1172,14 +1197,15 @@ function triggerGameOver() {
     }
 
     sendToGoogleSheets({
+        juego: 'SAUCE RUSH',
         jugador: currentPlayerName,
         puntuacion: score,
-        nivel: reachedLevel,
         precision: `${accuracyPct}%`,
         detalle: `Salsas: ${notesHit}/${notesSpawned} | Hielos: ${iceDodged}/${iceSpawned}`,
         comboMax: maxStreak,
         rango: `${rankLabel} (${score} PTS)`,
-        cupon: topCouponCode
+        cupon: topCouponCode,
+        cuponesPartida: allUnlockedCodes
     });
 
     gameOverScreen.classList.remove('hidden');
