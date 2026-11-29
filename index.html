@@ -22,7 +22,7 @@
                 <span class="pixel-font text-[10px] sm:text-sm text-yellow-400 shrink-0">S.N.A.X.</span>
                 <span id="hud-player-tag" class="hidden md:inline-block pixel-font text-[9px] bg-zinc-800 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded truncate max-w-[100px]">PLAYER</span>
                 <span id="combo-badge" class="hidden pixel-font text-[8px] sm:text-[10px] bg-amber-500 text-black px-1.5 py-0.5 rounded animate-bounce shrink-0">RACHA x2</span>
-                <span id="pace-badge" class="pixel-font text-[7px] sm:text-[8px] bg-zinc-800 text-gray-200 px-1.5 py-0.5 rounded border border-zinc-600 shrink-0">RITMO: INICIAL</span>
+                <span id="pace-badge" class="pixel-font text-[7px] sm:text-[8px] bg-zinc-800 text-gray-200 px-1.5 py-0.5 rounded border border-zinc-600 shrink-0">RITMO: CALIENTE</span>
             </div>
             
             <div class="flex items-center gap-2 sm:gap-4 pixel-font shrink-0 ml-auto">
@@ -50,7 +50,7 @@
             
             <div class="mb-3 sm:mb-4 text-[#facc15] pixel-font text-[9px] sm:text-xs tracking-[0.18em] flex items-center justify-center gap-2 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">
                 <span class="text-orange-500">♦</span>
-                <span>S.N.A.X. PRESENTA</span>
+                <span>S.N.A.X. EXTREME EDITION</span>
                 <span class="text-orange-500">♦</span>
             </div>
 
@@ -64,7 +64,7 @@
             </h1>
 
             <p class="pixel-font text-[9px] sm:text-xs text-[#fb923c] tracking-[0.12em] uppercase mb-4 sm:mb-5">
-                BAÑA LA ORDEN AL RITMO EXACTO.
+                MODO INTENSO • BAÑA LA ORDEN AL RITMO EXACTO.
             </p>
             
             <!-- High Score & Estado de Google Sheets -->
@@ -78,7 +78,7 @@
             </div>
 
             <p class="text-slate-300 text-base sm:text-xl max-w-md leading-snug mb-4 sm:mb-5 px-2">
-                Toca el carril de cada salsa justo cuando cruce la línea de cocción y esquiva el hielo. ¡Entre más puntos hagas, más rápido se pone la cocina!
+                Toca el carril de cada salsa justo cuando cruce la línea de cocción y esquiva los hielos. ¡Prepárate para acordes dobles, triples y velocidad extrema!
             </p>
 
             <!-- Caja de Registro de Jugador -->
@@ -121,7 +121,7 @@
             
             <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
 
-            <!-- Popups flotantes de precisión (+20 PERFECTO!, +10 BIEN, etc.) -->
+            <!-- Popups flotantes de precisión -->
             <div id="popup-container" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
             <!-- Toast de Premio Desbloqueado -->
@@ -131,7 +131,7 @@
                         <div class="pixel-font text-[7px] sm:text-[9px] text-red-700 font-bold">★ ¡PREMIO DESBLOQUEADO! ★</div>
                         <div id="reward-toast-title" class="pixel-font text-[9px] sm:text-xs font-extrabold text-black mt-0.5 truncate">10% DE DESCUENTO</div>
                     </div>
-                    <span id="reward-toast-code" class="pixel-font text-[8px] sm:text-[9px] bg-black text-yellow-400 px-2 py-1 rounded shrink-0">SAUCE10</span>
+                    <span id="reward-toast-code" class="pixel-font text-[8px] sm:text-[9px] bg-black text-yellow-400 px-2 py-1 rounded shrink-0">SNAX10</span>
                 </div>
             </div>
 
@@ -139,7 +139,7 @@
             <div id="pause-screen" class="absolute inset-0 bg-black/88 hidden flex-col items-center justify-center p-4 sm:p-6 z-40 text-center backdrop-blur-[2px]">
                 <div class="bg-gray-950 border-4 border-yellow-400 p-4 sm:p-6 rounded-lg w-full max-w-xs sm:max-w-sm shadow-[0_0_25px_rgba(250,204,21,0.4)] space-y-3 sm:space-y-4">
                     <h2 class="pixel-font text-lg sm:text-2xl text-yellow-400 tracking-widest mb-1">PAUSA</h2>
-                    <p id="pause-pace-summary" class="text-amber-300 text-xs sm:text-sm mb-2">Ritmo: Inicial</p>
+                    <p id="pause-pace-summary" class="text-amber-300 text-xs sm:text-sm mb-2">Ritmo: Caliente</p>
                     
                     <button id="resume-btn" class="w-full btn-arcade btn-arcade-green bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 sm:py-3 rounded text-[11px] sm:text-sm border-2 border-emerald-300">
                         ▶ CONTINUAR
@@ -179,7 +179,7 @@
                     </div>
                     <div class="flex justify-between items-center text-xs sm:text-sm">
                         <span class="text-gray-400">RANGO S.N.A.X.:</span>
-                        <span id="final-rank-profile" class="text-sky-400 pixel-font text-[9px] sm:text-[10px]">NOVATO (0%)</span>
+                        <span id="final-rank-profile" class="text-sky-400 pixel-font text-[9px] sm:text-[10px]">APRENDIZ (0%)</span>
                     </div>
                 </div>
 
@@ -190,7 +190,7 @@
                     <p id="coupon-desc" class="text-xs text-amber-200 mb-1.5">En tu próximo pedido de alitas o boneless</p>
                     
                     <div class="flex items-center justify-center gap-2 bg-black/80 border border-yellow-500/60 rounded px-2.5 py-1 mb-1.5">
-                        <span id="coupon-code-text" class="pixel-font text-[10px] sm:text-sm text-green-400 tracking-wider">SAUCE10</span>
+                        <span id="coupon-code-text" class="pixel-font text-[10px] sm:text-sm text-green-400 tracking-wider">SNAX10</span>
                         <button id="copy-coupon-btn" class="bg-yellow-400 hover:bg-yellow-300 text-black pixel-font text-[8px] sm:text-[9px] px-2 py-1 rounded active:scale-95 transition">
                             COPIAR
                         </button>
@@ -201,7 +201,7 @@
 
                 <!-- Aviso si aún no llega al primer cupón -->
                 <div id="no-coupon-hint" class="hidden w-full max-w-sm mb-2 bg-gray-900/90 border border-gray-700 rounded-lg p-2 text-xs text-gray-300">
-                    🎯 ¡Llega a <span class="text-yellow-400 font-bold">750 PTS</span> para desbloquear tu primer cupón de descuento!
+                    🎯 ¡Supera los <span class="text-yellow-400 font-bold">3,000 PTS</span> para desbloquear tu primer cupón de descuento real en S.N.A.X.!
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-2 w-full max-w-sm justify-center">
@@ -240,7 +240,7 @@
         <div id="guide-modal" class="absolute inset-0 bg-black/95 hidden flex-col items-center justify-center p-4 sm:p-6 z-50 text-center overflow-y-auto">
             <div class="bg-[#0f1320] border-4 border-sky-400 p-4 sm:p-5 rounded-lg w-full max-w-md shadow-[0_0_25px_rgba(56,189,248,0.35)]">
                 <h2 class="pixel-font text-xs sm:text-base text-sky-400 mb-1">📖 GUÍA DE SALSAS S.N.A.X.</h2>
-                <p class="text-gray-300 text-xs sm:text-sm mb-3">Pulsa el carril justo cuando la salsa cruce la línea amarilla:</p>
+                <p class="text-gray-300 text-xs sm:text-sm mb-3">Pulsa el carril en el instante exacto en que la salsa cruce la línea amarilla:</p>
                 <div id="sauce-guide-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left mb-4"></div>
                 <button id="close-guide-btn" class="w-full btn-arcade bg-red-600 hover:bg-red-500 text-white py-2.5 rounded text-xs sm:text-sm border-2 border-yellow-400">
                     ENTENDIDO
