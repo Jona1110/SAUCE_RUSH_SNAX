@@ -1,7 +1,7 @@
 // ============================================================================
-// S.N.A.X. ARCADE: SAUCE RUSH (EL RETO DE LAS SALSAS - MODO INTENSO)
-// Motor de 4 Carriles de Ritmo y Reflejos, Dificultad Alta y Escala Oficial
-// de Premios S.N.A.X. (3,000 / 6,000 / 9,500 / 22,000 PTS)
+// S.N.A.X. ARCADE: SAUCE RUSH (EL RETO DE LAS SALSAS)
+// Motor de 4 Carriles de Ritmo y Reflejos con Curva de Dificultad Progresiva
+// y Escala Oficial de Premios S.N.A.X. (3,000 / 6,000 / 9,500 / 22,000 PTS)
 // ============================================================================
 
 const DEFAULT_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwtUV4ZDm617CRn8hqZl3O5FdnscT18QPWp0XvnJTgywMiYu2d8-21H4Xmw1CHUwzg/exec";
@@ -56,7 +56,7 @@ function startBGM() {
             osc.stop(now + 0.14);
         }
         bgmStep++;
-    }, 150);
+    }, 160);
 }
 
 function stopBGM() {
@@ -414,38 +414,43 @@ let particles = [];
 let laneFlashTimers = [0, 0, 0, 0];
 let spawnTimer = 0;
 
-let difficultyMultiplier = 1.15;
-let currentPaceLabel = 'CALIENTE';
-let previousPaceLabel = 'CALIENTE';
+let difficultyMultiplier = 1.0;
+let currentPaceLabel = 'INICIAL';
+let previousPaceLabel = 'INICIAL';
 
-// --- Escalado de Dificultad Alta ---
+// --- Escalado Gradual de Dificultad (De menos a más) ---
 function updateDifficultyByScore() {
-    if (score >= 15000) {
-        difficultyMultiplier = 2.40 + Math.min(0.35, (score - 15000) / 20000);
-        currentPaceLabel = 'APOCALIPSIS ATOMIC';
+    if (score >= 18000) {
+        // Nivel 5: Clímax extremo rumbo al Premio Mayor (22,000 pts)
+        difficultyMultiplier = 1.98 + Math.min(0.32, (score - 18000) / 15000);
+        currentPaceLabel = 'INFIERNO ATOMIC';
     } else if (score >= 9500) {
-        difficultyMultiplier = 2.08 + ((score - 9500) / 5500) * 0.32;
-        currentPaceLabel = 'INFIERNO PICANTE';
-    } else if (score >= 5500) {
-        difficultyMultiplier = 1.76 + ((score - 5500) / 4000) * 0.32;
+        // Nivel 4: Desafío avanzado (+3 piezas extra desbloqueadas)
+        difficultyMultiplier = 1.68 + ((score - 9500) / 8500) * 0.30;
         currentPaceLabel = 'MODO CHEF PRO';
-    } else if (score >= 2200) {
-        difficultyMultiplier = 1.44 + ((score - 2200) / 3300) * 0.32;
+    } else if (score >= 6000) {
+        // Nivel 3: Ritmo alto (Papas gratis desbloqueadas)
+        difficultyMultiplier = 1.40 + ((score - 6000) / 3500) * 0.28;
         currentPaceLabel = 'COCINA EN LLAMAS';
+    } else if (score >= 2500) {
+        // Nivel 2: Sube el ritmo acercándose al primer cupón (3,000 pts)
+        difficultyMultiplier = 1.18 + ((score - 2500) / 3500) * 0.22;
+        currentPaceLabel = 'CALENTANDO';
     } else {
-        difficultyMultiplier = 1.15 + (score / 2200) * 0.29;
-        currentPaceLabel = 'CALIENTE';
+        // Nivel 1: Arranque cómodo y progresivo para agarrar racha
+        difficultyMultiplier = 1.0 + (score / 2500) * 0.18;
+        currentPaceLabel = 'INICIAL';
     }
 
     paceBadgeEl.textContent = `RITMO: ${currentPaceLabel}`;
-    if (score >= 15000) {
+    if (score >= 18000) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-purple-700 text-yellow-300 px-1.5 py-0.5 rounded border border-yellow-300 animate-pulse shrink-0';
     } else if (score >= 9500) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-red-600 text-white px-1.5 py-0.5 rounded border border-yellow-300 shrink-0';
-    } else if (score >= 5500) {
+    } else if (score >= 6000) {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-amber-500 text-black px-1.5 py-0.5 rounded border border-white shrink-0';
-    } else if (score >= 2200) {
-        paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-orange-700 text-amber-200 px-1.5 py-0.5 rounded border border-amber-400 shrink-0';
+    } else if (score >= 2500) {
+        paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-sky-800 text-sky-200 px-1.5 py-0.5 rounded border border-sky-400 shrink-0';
     } else {
         paceBadgeEl.className = 'pixel-font text-[7px] sm:text-[8px] bg-zinc-800 text-gray-200 px-1.5 py-0.5 rounded border border-zinc-600 shrink-0';
     }
@@ -672,7 +677,7 @@ function getNoteSize() {
     return Math.round(Math.min(54, Math.max(36, laneW * 0.56)));
 }
 
-// --- Generación de Salsas y Hielos (Patrones Intensos) ---
+// --- Generación de Salsas y Hielos (Progresiva de menos a más) ---
 function spawnParticles(x, y, colors, count = 12) {
     for (let i = 0; i < count; i++) {
         particles.push({
@@ -706,10 +711,17 @@ function createPopup(text, x, y, color = '#facc15') {
 
 function spawnWave() {
     const laneIndex = Math.floor(Math.random() * 4);
-    const hazardChance = score >= 9000 ? 0.34 : (score >= 3500 ? 0.26 : 0.18);
+
+    // Probabilidad progresiva de hielo según el puntaje
+    let hazardChance = 0.12;
+    if (score >= 18000) hazardChance = 0.28;
+    else if (score >= 9500) hazardChance = 0.24;
+    else if (score >= 6000) hazardChance = 0.20;
+    else if (score >= 2500) hazardChance = 0.16;
+
     const isHazard = Math.random() < hazardChance;
 
-    const baseSpeed = 5.1;
+    const baseSpeed = 3.9;
     const speed = baseSpeed * difficultyMultiplier * (canvas.height / 420);
     const size = getNoteSize();
 
@@ -724,12 +736,17 @@ function spawnWave() {
     if (isHazard) iceSpawned++;
     else notesSpawned++;
 
-    // Acordes dobles desde el inicio y muy frecuentes al subir puntuación
-    const doubleChance = score >= 6000 ? 0.68 : (score >= 2200 ? 0.48 : 0.25);
-    if (Math.random() < doubleChance) {
+    // Acordes dobles aparecen gradualmente a partir de 2,500 PTS
+    let doubleChance = 0;
+    if (score >= 18000) doubleChance = 0.62;
+    else if (score >= 9500) doubleChance = 0.50;
+    else if (score >= 6000) doubleChance = 0.36;
+    else if (score >= 2500) doubleChance = 0.20;
+
+    if (doubleChance > 0 && Math.random() < doubleChance) {
         const secondLane = (laneIndex + 1 + Math.floor(Math.random() * 3)) % 4;
-        const secondIsHazard = !isHazard && Math.random() < 0.38;
-        const staggerY = Math.random() < 0.45 ? 0 : -size * 0.65;
+        const secondIsHazard = !isHazard && Math.random() < 0.30;
+        const staggerY = Math.random() < 0.55 ? 0 : -size * 0.65;
 
         notes.push({
             lane: secondLane,
@@ -742,8 +759,9 @@ function spawnWave() {
         if (secondIsHazard) iceSpawned++;
         else notesSpawned++;
 
-        // Acordes triples en niveles altos (nunca 3 hielos a la vez)
-        if (score >= 6000 && Math.random() < 0.28) {
+        // Acordes triples únicamente en niveles altos (9,500+ PTS)
+        const tripleChance = score >= 18000 ? 0.26 : (score >= 9500 ? 0.14 : 0);
+        if (tripleChance > 0 && Math.random() < tripleChance) {
             const used = new Set([laneIndex, secondLane]);
             const remaining = [0, 1, 2, 3].filter(l => !used.has(l));
             const thirdLane = remaining[Math.floor(Math.random() * remaining.length)];
@@ -788,8 +806,7 @@ function triggerLane(laneIndex) {
         }
     }
 
-    // Ventana de precisión más estricta
-    const hitWindow = Math.max(40, getNoteSize() * 0.96);
+    const hitWindow = Math.max(44, getNoteSize() * 1.06);
 
     if (candidateIdx !== -1 && minDistance <= hitWindow) {
         const hitNote = notes[candidateIdx];
@@ -814,7 +831,7 @@ function triggerLane(laneIndex) {
         streak++;
         if (streak > maxStreak) maxStreak = streak;
 
-        const isPerfect = minDistance <= hitWindow * 0.40;
+        const isPerfect = minDistance <= hitWindow * 0.44;
         const multiplier = streak >= 10 ? 2 : 1;
         const basePts = isPerfect ? 30 : 15;
         const earned = basePts * multiplier;
@@ -895,7 +912,7 @@ function updateGame(dt = 1) {
     }
 
     spawnTimer += dt;
-    const spawnInterval = Math.max(11, 31 / difficultyMultiplier);
+    const spawnInterval = Math.max(15, 42 / difficultyMultiplier);
     if (spawnTimer >= spawnInterval) {
         spawnWave();
         spawnTimer = 0;
@@ -969,7 +986,7 @@ function renderGame() {
         ctx.fillText(laneInfo.name, x + laneW / 2, 22);
     }
 
-    const zoneH = Math.round(getNoteSize() * 0.96);
+    const zoneH = Math.round(getNoteSize() * 1.06);
     ctx.fillStyle = 'rgba(250, 204, 21, 0.10)';
     ctx.fillRect(0, targetY - zoneH / 2, canvas.width, zoneH);
 
@@ -980,7 +997,7 @@ function renderGame() {
     ctx.lineTo(canvas.width, targetY);
     ctx.stroke();
 
-    const receptorRadius = Math.round(getNoteSize() * 0.46);
+    const receptorRadius = Math.round(getNoteSize() * 0.48);
     for (let i = 0; i < 4; i++) {
         const cx = (i + 0.5) * laneW;
         ctx.strokeStyle = LANES[i].color;
@@ -1062,10 +1079,10 @@ function startGame() {
     notes = [];
     particles = [];
     laneFlashTimers = [0, 0, 0, 0];
-    spawnTimer = 18;
+    spawnTimer = 24;
     unlockedRewardsThisRun = [];
     lastFrameTime = 0;
-    previousPaceLabel = 'CALIENTE';
+    previousPaceLabel = 'INICIAL';
 
     if (rewardToastTimeout) clearTimeout(rewardToastTimeout);
     rewardToast.classList.add('hidden');
